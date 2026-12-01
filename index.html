@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Craft Studio — Minecraft, геймдев и веб-разработка</title>
+  <meta name="description" content="Craft Studio: строительство в Minecraft, разработка плагинов, 3D-модели, скины, видеомонтаж и современные сайты под ключ.">
+  <meta name="keywords" content="Minecraft студия, строительство Minecraft, разработка плагинов, ресурспаки, скины, видеомонтаж, создание сайтов">
+  <meta name="author" content="Craft Studio">
+  <meta name="theme-color" content="#050B14">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="Craft Studio — создаём цифровые миры">
+  <meta property="og:description" content="Геймдев и креативная продакшн-студия: постройки, плагины, текстуры, скины, монтаж и сайты.">
+  <meta property="og:url" content="https://craftstudio.example/">
+  <meta property="og:image" content="https://craftstudio.example/og-cover.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Google Analytics 4 (gtag.js): вставьте сюда Measurement ID -->
+  <!--
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-XXXXXXXXXX');
+  </script>
+  -->
+
+  <style>
+    :root {
+      --navy-950:#050B14;
+      --navy-900:#0A1628;
+      --navy-800:#10213A;
+      --cyan:#00D2FF;
+      --sky:#38BDF8;
+      --white:#F4FAFF;
+      --muted:#9FB7C8;
+      --line:rgba(56,189,248,.16);
+      --glass:rgba(10,22,40,.72);
+      --shadow:0 20px 60px rgba(0,210,255,.12);
+    }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; scrollbar-color:var(--cyan) var(--navy-950); }
+    ::-webkit-scrollbar { width:10px; }
+    ::-webkit-scrollbar-track { background:var(--navy-950); }
+    ::-webkit-scrollbar-thumb { background:linear-gradient(var(--cyan),var(--sky)); border-radius:20px; }
+    body {
+      margin:0;
+      min-width:320px;
+      overflow-x:hidden;
+      color:var(--white);
+      font-family:Inter,Segoe UI,Arial,sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(0,210,255,.12), transparent 24rem),
+        radial-gradient(circle at 85% 65%, rgba(56,189,248,.10), transparent 28rem),
+        linear-gradient(145deg,var(--navy-950),var(--navy-900));
+    }
+    body::before {
+      content:"";
+      position:fixed;
+      inset:0;
+      z-index:-3;
+      background-image:
+        linear-gradient(rgba(56,189,248,.035) 1px, transparent 1px),
+        linear-gradient(90deg,rgba(56,189,248,.035) 1px, transparent 1px);
+      background-size:44px 44px;
+      mask-image:linear-gradient(to bottom,black,transparent 90%);
+    }
+    #gridCanvas { position:fixed; inset:0; z-index:-2; width:100%; height:100%; opacity:.55; pointer-events:none; }
+    a { color:inherit; text-decoration:none; }
+    button,input,textarea,select { font:inherit; }
+    img,svg { display:block; }
+    .container { width:min(1180px,calc(100% - 40px)); margin-inline:auto; }
+    .skip-link { position:absolute; left:-999px; }
+    .skip-link:focus { left:20px; top:20px; z-index:1000; background:var(--cyan); color:#00131a; padding:12px; }
+
+    .header {
+      position:fixed; inset:18px 0 auto; z-index:100;
+      transition:.35s ease;
+    }
+    .header.scrolled { inset:8px 0 auto; }
+    .nav-shell {
+      height:68px; display:flex; align-items:center; justify-content:space-between;
+      padding:0 16px 0 20px; border:1px solid var(--line); border-radius:18px;
+      background:rgba(5,11,20,.78); backdrop-filter:blur(18px); box-shadow:0 10px 40px rgba(0,0,0,.18);
+    }
+    .brand { display:flex; align-items:center; gap:11px; font-weight:800; letter-spacing:.12em; }
+    .brand-mark { width:38px; height:38px; }
+    .brand b { color:var(--cyan); }
+    .nav-links { display:flex; align-items:center; gap:4px; }
+    .nav-links a { padding:11px 12px; border-radius:10px; color:#C7D7E3; font-size:.92rem; transition:.25s ease; }
+    .nav-links a:hover,.nav-links a.active { color:var(--cyan); background:rgba(0,210,255,.08); }
+    .nav-cta { border:1px solid rgba(0,210,255,.42); padding:11px 16px !important; color:var(--white) !important; box-shadow:0 0 22px rgba(0,210,255,.08); }
+    .menu-button { display:none; width:44px; height:44px; border:1px solid var(--line); border-radius:12px; background:transparent; color:var(--white); align-items:center; justify-content:center; }
+
+    .hero { min-height:100svh; display:flex; align-items:center; position:relative; padding:130px 0 70px; }
+    .hero-grid { display:grid; grid-template-columns:1.08fr .92fr; align-items:center; gap:40px; }
+    .eyebrow { display:inline-flex; align-items:center; gap:9px; color:var(--cyan); text-transform:uppercase; letter-spacing:.18em; font-size:.76rem; font-weight:800; }
+    .eyebrow::before { content:""; width:34px; height:1px; background:var(--cyan); box-shadow:0 0 12px var(--cyan); }
+    h1,h2,h3,p { margin-top:0; }
+    h1 { margin:20px 0 24px; max-width:780px; font-size:clamp(3.1rem,7vw,6.8rem); line-height:.91; letter-spacing:-.065em; }
+    .gradient-text { color:var(--cyan); background:linear-gradient(100deg,var(--white) 5%,var(--sky) 55%,var(--cyan)); background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .hero-copy { max-width:660px; color:var(--muted); font-size:clamp(1.05rem,1.5vw,1.22rem); line-height:1.75; }
+    .hero-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:32px; }
+    .button { min-height:50px; display:inline-flex; align-items:center; justify-content:center; gap:10px; padding:0 20px; border:1px solid var(--line); border-radius:13px; font-weight:800; transition:.25s ease; }
+    .button-primary { color:#031019; background:linear-gradient(135deg,var(--cyan),var(--sky)); border-color:transparent; box-shadow:0 10px 34px rgba(0,210,255,.22),inset 0 1px rgba(255,255,255,.5); }
+    .button-primary:hover { transform:translateY(-3px); box-shadow:0 16px 45px rgba(0,210,255,.34); }
+    .button-secondary { background:rgba(10,22,40,.55); }
+    .button-secondary:hover { border-color:rgba(0,210,255,.55); background:rgba(0,210,255,.07); }
+
+    .hero-visual { min-height:520px; display:grid; place-items:center; perspective:1000px; }
+    .cube-stage { position:relative; width:min(430px,80vw); aspect-ratio:1; transform-style:preserve-3d; animation:float 6s ease-in-out infinite; }
+    .orbit { position:absolute; inset:7%; border:1px solid rgba(56,189,248,.25); border-radius:50%; transform:rotateX(68deg) rotateZ(-18deg); box-shadow:0 0 30px rgba(0,210,255,.08); }
+    .orbit.two { inset:20%; transform:rotateY(68deg) rotateZ(18deg); }
+    .core {
+      position:absolute; width:44%; aspect-ratio:1; left:28%; top:28%;
+      border:2px solid rgba(56,189,248,.75); background:linear-gradient(145deg,rgba(56,189,248,.16),rgba(5,11,20,.85));
+      transform:rotate(45deg); box-shadow:0 0 55px rgba(0,210,255,.22),inset 0 0 35px rgba(0,210,255,.12);
+    }
+    .core::before,.core::after { content:""; position:absolute; inset:18%; border:1px solid rgba(0,210,255,.55); }
+    .core::after { inset:32%; background:var(--cyan); box-shadow:0 0 34px var(--cyan); }
+    .node { position:absolute; width:12px; height:12px; border:2px solid var(--cyan); background:var(--navy-950); border-radius:50%; box-shadow:0 0 18px var(--cyan); }
+    .node-a { left:12%; top:49%; } .node-b { right:14%; top:25%; } .node-c { right:25%; bottom:10%; }
+    @keyframes float { 0%,100%{transform:translateY(0) rotateX(4deg)} 50%{transform:translateY(-16px) rotateX(-3deg)} }
+
+    section { padding:92px 0; }
+    .section-heading { display:flex; align-end: flex-end; justify-content:space-between; gap:24px; margin-bottom:38px; }
+    .section-heading h2 { margin:12px 0 0; font-size:clamp(2.2rem,5vw,4.2rem); letter-spacing:-.05em; line-height:1; }
+    .section-heading p { max-width:460px; margin:0; color:var(--muted); line-height:1.7; }
+
+    .services-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+    .service-card {
+      position:relative; min-height:290px; overflow:hidden; padding:28px;
+      border:1px solid var(--line); border-radius:20px;
+      background:linear-gradient(145deg,rgba(16,33,58,.82),rgba(5,11,20,.82));
+      backdrop-filter:blur(12px); transform-style:preserve-3d; transition:border-color .25s,box-shadow .25s;
+    }
+    .service-card::before { content:""; position:absolute; inset:-1px; opacity:0; background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(0,210,255,.16),transparent 35%); transition:opacity .25s; }
+    .service-card:hover { border-color:rgba(56,189,248,.5); box-shadow:var(--shadow); }
+    .service-card:hover::before { opacity:1; }
+    .service-icon { width:64px; height:64px; margin-bottom:34px; color:var(--cyan); filter:drop-shadow(0 0 10px rgba(0,210,255,.24)); transform:translateZ(24px); }
+    .service-card h3 { margin-bottom:12px; font-size:1.32rem; transform:translateZ(18px); }
+    .service-card p { color:var(--muted); line-height:1.65; transform:translateZ(12px); }
+    .card-index { position:absolute; right:20px; top:18px; color:rgba(56,189,248,.35); font:700 .75rem monospace; }
+
+    .stats-strip { border-block:1px solid var(--line); background:rgba(10,22,40,.42); }
+    .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); }
+    .stat { padding:34px 24px; text-align:center; border-right:1px solid var(--line); }
+    .stat:last-child { border-right:0; }
+    .stat strong { display:block; color:var(--cyan); font-size:clamp(2rem,4vw,3.3rem); letter-spacing:-.04em; }
+    .stat span { color:var(--muted); font-size:.88rem; }
+
+    .cta { position:relative; overflow:hidden; border:1px solid rgba(56,189,248,.22); border-radius:28px; padding:52px; background:linear-gradient(120deg,rgba(16,33,58,.92),rgba(5,11,20,.94)); }
+    .cta::after { content:""; position:absolute; width:260px; height:260px; right:-70px; top:-130px; border:1px solid var(--cyan); transform:rotate(45deg); box-shadow:0 0 60px rgba(0,210,255,.12); }
+    .cta h2 { max-width:720px; margin:10px 0 26px; font-size:clamp(2.2rem,5vw,4.5rem); line-height:.98; letter-spacing:-.05em; }
+
+    .footer { margin-top:90px; border-top:1px solid var(--line); background:rgba(5,11,20,.75); }
+    .footer-main { display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:42px; padding:54px 0 38px; }
+    .footer p { color:var(--muted); line-height:1.7; }
+    .footer-title { margin-bottom:18px; color:var(--cyan); font-size:.76rem; text-transform:uppercase; letter-spacing:.16em; }
+    .footer-links { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .footer-links a,.contact-line { color:#B7CBD8; font-size:.92rem; }
+    .footer-links a:hover { color:var(--cyan); }
+    .contact-line { display:flex; align-items:center; justify-content:space-between; min-height:42px; border-bottom:1px solid var(--line); }
+    .copy-button { border:0; background:transparent; color:var(--cyan); cursor:pointer; padding:8px; }
+    .footer-bottom { display:flex; justify-content:space-between; align-items:center; min-height:70px; border-top:1px solid var(--line); color:#7890A1; font-size:.82rem; }
+    .social-links { display:flex; gap:8px; }
+    .social-links a { width:38px; height:38px; display:grid; place-items:center; border:1px solid var(--line); border-radius:10px; color:var(--cyan); transition:.25s; }
+    .social-links a:hover { background:rgba(0,210,255,.09); transform:translateY(-2px); }
+
+    .toast { position:fixed; right:24px; bottom:24px; z-index:300; transform:translateY(30px); opacity:0; pointer-events:none; padding:14px 18px; border:1px solid rgba(0,210,255,.4); border-radius:12px; background:#081526; box-shadow:var(--shadow); transition:.25s; }
+    .toast.show { transform:translateY(0); opacity:1; }
+    .reveal { opacity:0; transform:translateY(24px); transition:opacity .75s ease,transform .75s ease; }
+    .reveal.visible { opacity:1; transform:none; }
+
+    @media (max-width:980px) {
+      .nav-links { position:absolute; left:20px; right:20px; top:76px; display:none; flex-direction:column; align-items:stretch; padding:12px; border:1px solid var(--line); border-radius:16px; background:rgba(5,11,20,.96); }
+      .nav-links.open { display:flex; }
+      .nav-links a { text-align:center; }
+      .menu-button { display:flex; }
+      .hero-grid { grid-template-columns:1fr; }
+      .hero { padding-top:150px; }
+      .hero-visual { min-height:420px; }
+      .cube-stage { width:min(390px,75vw); }
+      .services-grid { grid-template-columns:repeat(2,1fr); }
+      .footer-main { grid-template-columns:1fr 1fr; }
+      .footer-brand { grid-column:1/-1; }
+    }
+    @media (max-width:640px) {
+      .container { width:min(100% - 28px,1180px); }
+      .header { inset:10px 0 auto; }
+      .nav-shell { height:60px; }
+      .brand { font-size:.86rem; }
+      .brand-mark { width:34px; height:34px; }
+      .hero { min-height:auto; padding:118px 0 50px; }
+      h1 { font-size:clamp(3rem,16vw,4.7rem); }
+      .hero-visual { min-height:330px; }
+      .cube-stage { width:min(330px,82vw); }
+      section { padding:68px 0; }
+      .section-heading { align-items:flex-start; flex-direction:column; }
+      .services-grid { grid-template-columns:1fr; }
+      .service-card { min-height:260px; }
+      .stats-grid { grid-template-columns:1fr 1fr; }
+      .stat:nth-child(2) { border-right:0; }
+      .stat:nth-child(-n+2) { border-bottom:1px solid var(--line); }
+      .cta { padding:34px 24px; }
+      .footer-main { grid-template-columns:1fr; }
+      .footer-brand { grid-column:auto; }
+      .footer-bottom { align-items:flex-start; flex-direction:column; gap:14px; padding:18px 0; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      html { scroll-behavior:auto; }
+      *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+  <canvas id="gridCanvas" aria-hidden="true"></canvas>
+
+  <header class="header" id="header">
+    <div class="container nav-shell">
+      <a class="brand" href="index.html" aria-label="Craft Studio — на главную">
+        <svg class="brand-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="logoGradientHeader" x1="8" y1="6" x2="40" y2="42" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#83E8FF"/>
+              <stop offset=".55" stop-color="#00D2FF"/>
+              <stop offset="1" stop-color="#38BDF8"/>
+            </linearGradient>
+          </defs>
+          <path d="M24 3 43 14v20L24 45 5 34V14L24 3Z" stroke="url(#logoGradientHeader)" stroke-width="1.8"/>
+          <path d="m5 14 19 11 19-11M24 25v20M24 3v22" stroke="#38BDF8" stroke-width="1.25"/>
+          <path d="m14 19 10-6 10 6-10 6-10-6Z" fill="#00D2FF" fill-opacity=".18" stroke="#83E8FF" stroke-width="1.4"/>
+          <path d="m24 25 10-6v12l-10 6V25Z" fill="#00D2FF" fill-opacity=".1" stroke="#00D2FF" stroke-width="1.2"/>
+          <circle cx="24" cy="25" r="2.2" fill="#F4FAFF"/>
+        </svg>
+        <span>Craft <b>Studio</b></span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Основная навигация">
+        <a class="active" href="index.html">Главная</a>
+        <a href="about.html">О нас</a>
+        <a href="portfolio.html">Портфолио</a>
+        <a href="services.html">Услуги</a>
+        <a href="careers.html">Карьера</a>
+        <a href="faq.html">FAQ</a>
+        <a class="nav-cta" href="#contact">Связаться</a>
+      </nav>
+      <button class="menu-button" id="menuButton" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Открыть меню">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">Креативная продакшн-студия</span>
+          <h1>Создаём <span class="gradient-text">цифровые миры</span></h1>
+          <p class="hero-copy">Craft Studio объединяет Minecraft-дизайн, геймдев и веб-разработку. Мы превращаем идеи в масштабные локации, умные системы и яркие цифровые продукты.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="services.html">Начать проект
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3 9h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg>
+            </a>
+            <a class="button button-secondary" href="portfolio.html">Смотреть работы</a>
+            <a class="button button-secondary" href="https://t.me/progressor4" target="_blank" rel="noopener">Написать в Telegram</a>
+          </div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="cube-stage" id="cubeStage">
+            <div class="orbit"></div><div class="orbit two"></div>
+            <div class="core"></div>
+            <i class="node node-a"></i><i class="node node-b"></i><i class="node node-c"></i>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <div class="section-heading reveal">
+          <div><span class="eyebrow">Экосистема услуг</span><h2>Всё для проекта</h2></div>
+          <p>От первой концепции до запуска и поддержки. Соберём нужную команду под масштаб и формат вашей задачи.</p>
+        </div>
+        <div class="services-grid">
+          <article class="service-card reveal tilt-card">
+            <span class="card-index">01</span>
+            <svg class="service-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <path d="m32 6 24 14v28L32 62 8 48V20L32 6Z" stroke="currentColor" stroke-width="1.5"/>
+              <path d="m8 20 24 14 24-14M32 34v28M32 6v28M20 13l24 14M44 13 20 27" stroke="currentColor" stroke-width="1.5"/>
+              <path d="m20 27 12 7 12-7v14l-12 7-12-7V27Z" fill="#00D2FF" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/>
+            </svg>
+            <h3>Строительство</h3>
+            <p>Спавны, лобби, PvP-арены и масштабные карты с продуманной геометрией и атмосферой.</p>
+          </article>
+          <article class="service-card reveal tilt-card">
+            <span class="card-index">02</span>
+            <svg class="service-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <rect x="10" y="12" width="44" height="40" rx="4" stroke="currentColor" stroke-width="1.5"/>
+              <path d="m19 24 8 8-8 8M32 41h13M18 12V6m28 6V6M18 52v6m28-6v6" stroke="currentColor" stroke-width="1.5"/>
+              <circle cx="32" cy="32" r="5" fill="#00D2FF" fill-opacity=".14" stroke="currentColor" stroke-width="1.5"/>
+            </svg>
+            <h3>Разработка плагинов</h3>
+            <p>Кастомные решения для Spigot, Paper и Velocity: механики, режимы и административные системы.</p>
+          </article>
+          <article class="service-card reveal tilt-card">
+            <span class="card-index">03</span>
+            <svg class="service-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <path d="M32 7 54 20v24L32 57 10 44V20L32 7Z" stroke="currentColor" stroke-width="1.5"/>
+              <path d="m10 20 22 13 22-13M32 33v24M32 7v26" stroke="currentColor" stroke-width="1.5"/>
+              <path d="m21 26 11-6 11 6-11 7-11-7Z" fill="#00D2FF" fill-opacity=".12" stroke="currentColor" stroke-width="1.5"/>
+            </svg>
+            <h3>3D-модели и текстуры</h3>
+            <p>Уникальные ресурспаки, броня, оружие, GUI и предметы с целостным визуальным языком.</p>
+          </article>
+          <article class="service-card reveal tilt-card">
+            <span class="card-index">04</span>
+            <svg class="service-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <circle cx="32" cy="32" r="23" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M32 9c8 7 12 15 12 23S40 48 32 55M32 9c-8 7-12 15-12 23s4 16 12 23M9 32h46" stroke="currentColor" stroke-width="1.5"/>
+              <circle cx="32" cy="32" r="6" fill="#00D2FF" fill-opacity=".16" stroke="currentColor" stroke-width="1.5"/>
+            </svg>
+            <h3>Скины на заказ</h3>
+            <p>HD и классические скины с деталями, объёмом и продуманной проработкой света и теней.</p>
+          </article>
+          <article class="service-card reveal tilt-card">
+            <span class="card-index">05</span>
+            <svg class="service-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <rect x="6" y="12" width="52" height="40" rx="4" stroke="currentColor" stroke-width="1.5"/>
+              <path d="m27 23 13 9-13 9V23ZM6 20h52M14 16h2M21 16h2" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M12 52v6h40v-6" stroke="currentColor" stroke-width="1.5"/>
+            </svg>
+            <h3>Видеомонтаж</h3>
+            <p>Динамичные трейлеры, игровые ролики, шортсы и превью, которые удерживают внимание.</p>
+          </article>
+          <article class="service-card reveal tilt-card">
+            <span class="card-index">06</span>
+            <svg class="service-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <rect x="6" y="9" width="52" height="46" rx="4" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M6 19h52M13 14h2M20 14h2M13 27h38v20H13V27Z" stroke="currentColor" stroke-width="1.5"/>
+              <path d="m24 33-6 4 6 4m16-8 6 4-6 4M35 31l-6 12" stroke="currentColor" stroke-width="1.5"/>
+            </svg>
+            <h3>Создание сайтов</h3>
+            <p>Современные лендинги, панели, автодонаты и форумы с адаптивным интерфейсом и быстрой загрузкой.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <div class="stats-strip">
+      <div class="container stats-grid reveal">
+        <div class="stat"><strong>15+</strong><span>профильных специалистов</span></div>
+        <div class="stat"><strong>6</strong><span>направлений работы</span></div>
+        <div class="stat"><strong>1</strong><span>команда под ключ</span></div>
+        <div class="stat"><strong>100%</strong><span>фокус на качестве</span></div>
+      </div>
+    </div>
+
+    <section>
+      <div class="container">
+        <div class="cta reveal">
+          <span class="eyebrow">Есть задача для нас?</span>
+          <h2>Обсудим проект и соберём идеальную команду</h2>
+          <div class="hero-actions">
+            <a class="button button-primary" href="mailto:imblock42@gmail.com">Написать на почту</a>
+            <a class="button button-secondary" href="https://t.me/progressor4" target="_blank" rel="noopener">Открыть Telegram</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" id="contact">
+    <div class="container footer-main">
+      <div class="footer-brand">
+        <a class="brand" href="index.html">
+          <svg class="brand-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="logoGradientFooter" x1="8" y1="6" x2="40" y2="42" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#83E8FF"/><stop offset=".55" stop-color="#00D2FF"/><stop offset="1" stop-color="#38BDF8"/>
+              </linearGradient>
+            </defs>
+            <path d="M24 3 43 14v20L24 45 5 34V14L24 3Z" stroke="url(#logoGradientFooter)" stroke-width="1.8"/>
+            <path d="m5 14 19 11 19-11M24 25v20M24 3v22" stroke="#38BDF8" stroke-width="1.25"/>
+            <path d="m14 19 10-6 10 6-10 6-10-6Z" fill="#00D2FF" fill-opacity=".18" stroke="#83E8FF" stroke-width="1.4"/>
+            <circle cx="24" cy="25" r="2.2" fill="#F4FAFF"/>
+          </svg>
+          <span>Craft <b>Studio</b></span>
+        </a>
+        <p style="max-width:380px;margin-top:18px">Полный цикл разработки для Minecraft-проектов, игр и цифровых сервисов.</p>
+      </div>
+      <div>
+        <div class="footer-title">Навигация</div>
+        <nav class="footer-links" aria-label="Навигация в подвале">
+          <a href="index.html">Главная</a><a href="about.html">О нас</a>
+          <a href="portfolio.html">Портфолио</a><a href="services.html">Услуги</a>
+          <a href="careers.html">Карьера</a><a href="faq.html">FAQ</a>
+        </nav>
+      </div>
+      <div>
+        <div class="footer-title">Контакты</div>
+        <div class="contact-line"><span>Email: imblock42@gmail.com</span><button class="copy-button" type="button" data-copy="imblock42@gmail.com" aria-label="Скопировать Email">Копировать</button></div>
+        <div class="contact-line"><span>Discord: gurbanov_abdutanker</span><button class="copy-button" type="button" data-copy="gurbanov_abdutanker" aria-label="Скопировать Discord">Копировать</button></div>
+        <div class="contact-line"><span>Telegram: @progressor4</span><a class="copy-button" href="https://t.me/progressor4" target="_blank" rel="noopener" aria-label="Открыть Telegram">Открыть</a></div>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© 2026 Craft Studio. Все права защищены.</span>
+      <div class="social-links" aria-label="Социальные сети">
+        <a href="https://t.me/progressor4" target="_blank" rel="noopener" aria-label="Telegram">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 4 3.8 11.2l6.1 2.1L12 20l3-4.1 4.8 3.6L21 4Z" stroke="currentColor" stroke-width="1.5"/><path d="m9.9 13.3 8.6-6.1-6.2 8.1" stroke="currentColor" stroke-width="1.5"/></svg>
+        </a>
+        <a href="mailto:imblock42@gmail.com" aria-label="Email">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="m4 7 8 6 8-6" stroke="currentColor" stroke-width="1.5"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+  <div class="toast" id="toast" role="status" aria-live="polite">Скопировано!</div>
+
+  <script>
+    const header = document.getElementById('header');
+    const menuButton = document.getElementById('menuButton');
+    const navLinks = document.getElementById('navLinks');
+    window.addEventListener('scroll', () => header.classList.toggle('scrolled', window.scrollY > 30), {passive:true});
+    menuButton.addEventListener('click', () => {
+      const open = navLinks.classList.toggle('open');
+      menuButton.setAttribute('aria-expanded', String(open));
+    });
+    navLinks.addEventListener('click', event => {
+      if (event.target.matches('a')) {
+        navLinks.classList.remove('open');
+        menuButton.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    const revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, {threshold:.12});
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    document.querySelectorAll('.tilt-card').forEach(card => {
+      card.addEventListener('mousemove', event => {
+        const rect = card.getBoundingClientRect();
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+        card.style.setProperty('--mx', `${x}px`);
+        card.style.setProperty('--my', `${y}px`);
+        const rx = ((y / rect.height) - .5) * -8;
+        const ry = ((x / rect.width) - .5) * 8;
+        card.style.transform = `perspective(800px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px)`;
+      });
+      card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+    });
+
+    document.querySelectorAll('[data-copy]').forEach(button => {
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(button.dataset.copy);
+          const toast = document.getElementById('toast');
+          toast.classList.add('show');
+          clearTimeout(window.copyToastTimer);
+          window.copyToastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+        } catch (error) {
+          const input = document.createElement('textarea');
+          input.value = button.dataset.copy;
+          document.body.appendChild(input);
+          input.select();
+          document.execCommand('copy');
+          input.remove();
+          document.getElementById('toast').classList.add('show');
+          setTimeout(() => document.getElementById('toast').classList.remove('show'), 1800);
+        }
+      });
+    });
+
+    const canvas = document.getElementById('gridCanvas');
+    const context = canvas.getContext('2d');
+    let particles = [];
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = innerWidth * dpr;
+      canvas.height = innerHeight * dpr;
+      canvas.style.width = innerWidth + 'px';
+      canvas.style.height = innerHeight + 'px';
+      context.setTransform(dpr,0,0,dpr,0,0);
+      const count = Math.min(38, Math.floor(innerWidth / 34));
+      particles = Array.from({length:count}, () => ({
+        x:Math.random()*innerWidth, y:Math.random()*innerHeight,
+        vx:(Math.random()-.5)*.12, vy:(Math.random()-.5)*.12,
+        r:Math.random()*1.4+.4
+      }));
+    }
+    function drawCanvas() {
+      context.clearRect(0,0,innerWidth,innerHeight);
+      for (const particle of particles) {
+        particle.x += particle.vx; particle.y += particle.vy;
+        if (particle.x < -10) particle.x = innerWidth+10;
+        if (particle.x > innerWidth+10) particle.x = -10;
+        if (particle.y < -10) particle.y = innerHeight+10;
+        if (particle.y > innerHeight+10) particle.y = -10;
+        context.beginPath();
+        context.arc(particle.x,particle.y,particle.r,0,Math.PI*2);
+        context.fillStyle='rgba(56,189,248,.45)';
+        context.fill();
+      }
+      requestAnimationFrame(drawCanvas);
+    }
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      resizeCanvas();
+      drawCanvas();
+      window.addEventListener('resize', resizeCanvas);
+    }
+  </script>
+</body>
+</html>
